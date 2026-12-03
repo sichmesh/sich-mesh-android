@@ -14,8 +14,8 @@ android {
         applicationId = "org.sichmesh.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
     }
 
     // The SICH release key. It is never in this repository: GitHub Actions takes it from the repository's
@@ -64,6 +64,9 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.5")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.biometric:biometric:1.1.0")          // the app lock: fingerprint / face (Google, open source)
+    // biometric 1.1.0 brings fragment 1.2.5, which crashes on activity 1.9 permission requests
+    // ("Can only use lower 16 bits for requestCode"): a current fragment replaces it
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
 }
