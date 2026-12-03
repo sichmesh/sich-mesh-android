@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the test build's name, so it is not mistaken for the release app -->
+<resources>
+    <string name="app_name" translatable="false">SICH MESH</string>
+</resources>

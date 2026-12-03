@@ -14,20 +14,25 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import androidx.compose.runtime.mutableIntStateOf
 import org.sichmesh.app.link.DeviceLink
 
-/** What the screens see: the one link, and a way to hear about changes (always on the main thread). */
+/** What the screens see: the one link, and a way to hear about changes (always on the main thread).
+ *  [rev] is Compose state: a screen that reads it is drawn again whenever the link or the device's status changes. */
 object LinkHub {
     var link: DeviceLink? = null
+    val rev = mutableIntStateOf(0)
+    var appVisible = false                                  // a screen of the app is on: no message notifications then
     private val listeners = LinkedHashSet<() -> Unit>()
     fun listen(l: () -> Unit) { listeners.add(l) }
     fun unlisten(l: () -> Unit) { listeners.remove(l) }
-    fun changed() { listeners.toList().forEach { it() } }
+    fun changed() { rev.intValue++; listeners.toList().forEach { it() } }
 }
 
 class LinkService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var retry: Runnable? = null
+    private var lostAt = 0L                                    // when the link went away (the retries come fast at first)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -40,7 +45,7 @@ class LinkService : Service() {
                 if (LinkHub.link?.address != addr) {
                     LinkHub.link?.close()
                     LinkHub.link = DeviceLink(applicationContext, addr, Build.MODEL ?: "Android", getString(R.string.lang_code)) { onLinkChanged() }
-                    LinkHub.link?.start()
+                    LinkHub.link?.start(auto = intent == null)         // Android restarted the service: wait for the device, never pair by itself
                 }
             }
         }
@@ -54,17 +59,54 @@ class LinkService : Service() {
                 Prefs.setDevice(this, l.address, l.deviceName)
                 goForeground(getString(R.string.notif_ready, l.deviceName))
                 retry?.let { main.removeCallbacks(it) }; retry = null
+                lostAt = 0L
             }
             DeviceLink.State.LOST -> {
-                goForeground(getString(R.string.notif_lost, l.deviceName))
-                if (retry == null) {                            // the device comes back: so do we (every 15 s)
-                    retry = Runnable { retry = null; if (LinkHub.link === l) l.start() }
-                    main.postDelayed(retry!!, 15_000)
+                if (lostAt == 0L) lostAt = System.currentTimeMillis()
+                goForeground(getString(if (l.pairFailed) R.string.notif_pair else R.string.notif_lost, l.deviceName))
+                // the device comes back: so do we. A paired phone hands the waiting to Android (autoConnect: it connects
+                // as soon as the device shows up, with no tries of our own); a try that ends at once is made again after
+                // 2 s, then less often (up to 30 s). A failed pairing waits for the user.
+                if (retry == null && !l.pairFailed) {
+                    val gone = System.currentTimeMillis() - lostAt
+                    val wait = when { gone < 10_000 -> 2_000L; gone < 120_000 -> 10_000L; else -> 30_000L }
+                    retry = Runnable { retry = null; if (LinkHub.link === l && l.state == DeviceLink.State.LOST && !l.pairFailed && !l.settling) l.start(auto = true) }
+                    main.postDelayed(retry!!, wait)
                 }
             }
+            DeviceLink.State.PAIRING -> goForeground(getString(R.string.notif_pairing, l.deviceName))
             else -> {}
         }
+        notifyUnread(l)
         LinkHub.changed()
+    }
+
+    // new messages while no screen of the app is open: one notification, updated (never the texts: they stay on the device)
+    private var lastUnread = -1
+    private fun notifyUnread(l: DeviceLink) {
+        val st = l.status ?: return
+        val lora = st.optJSONObject("lora")?.optInt("unread") ?: 0
+        val orl = st.optJSONObject("orlyk")?.optInt("unread") ?: 0
+        val total = lora + orl
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (total == 0) nm.cancel(MSG_ID)
+        else if (lastUnread in 0 until total && !LinkHub.appVisible) {
+            nm.createNotificationChannel(NotificationChannel(MSG_CHANNEL, getString(R.string.notif_msgs_channel), NotificationManager.IMPORTANCE_HIGH))
+            val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+            val parts = buildList {
+                if (lora > 0) add(getString(R.string.notif_lora, lora))
+                if (orl > 0) add(getString(R.string.notif_orlyk, orl))
+            }
+            val n = Notification.Builder(this, MSG_CHANNEL)
+                .setSmallIcon(R.drawable.ic_notify)
+                .setContentTitle(getString(R.string.notif_new, l.deviceName))
+                .setContentText(parts.joinToString(" · "))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build()
+            runCatching { nm.notify(MSG_ID, n) }
+        }
+        lastUnread = total
     }
 
     private fun goForeground(text: String) {
@@ -100,6 +142,8 @@ class LinkService : Service() {
         const val EXTRA_ADDRESS = "address"
         private const val CHANNEL = "sich_link"
         private const val NOTIF_ID = 2026
+        private const val MSG_CHANNEL = "sich_msgs"
+        private const val MSG_ID = 2027
 
         fun start(ctx: Context, address: String) =
             ctx.startForegroundService(Intent(ctx, LinkService::class.java).putExtra(EXTRA_ADDRESS, address))

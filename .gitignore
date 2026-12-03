@@ -1,4 +1,5 @@
 .gradle/
+.kotlin/
 build/
 local.properties
 .idea/
@@ -9,3 +10,6 @@ captures/
 *.jks
 *.keystore
 keystore.properties
+
+# files waiting to be deleted
+_to_delete/

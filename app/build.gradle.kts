@@ -1,8 +1,9 @@
-// SICH Mesh for Android. No third-party libraries in the app itself: the Android SDK only
-// (Bluetooth, the service, HTTPS), so nothing outside this repository runs inside the app.
+// SICH Mesh for Android. The screens are Jetpack Compose (Google's open-source AndroidX libraries); the link to
+// the device (Bluetooth, the service, ORLYK's HTTPS) is the Android SDK only. No analytics, no ads, no trackers.
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -13,8 +14,8 @@ android {
         applicationId = "org.sichmesh.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     // The SICH release key. It is never in this repository: GitHub Actions takes it from the repository's
@@ -31,6 +32,11 @@ android {
     }
 
     buildTypes {
+        // the test build: its own app ("SICH Mesh DEV", org.sichmesh.app.dev) next to the release one, debug key
+        debug {
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+        }
         release {
             isMinifyEnabled = true            // R8: smaller, names obfuscated
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -42,9 +48,22 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { buildConfig = true }
+    buildFeatures { buildConfig = true; compose = true }
 }
 
 dependencies {
+    val bom = platform("androidx.compose:compose-bom:2024.12.01")
+    implementation(bom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.navigation:navigation-compose:2.8.5")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("androidx.biometric:biometric:1.1.0")          // the app lock: fingerprint / face (Google, open source)
+    debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
 }
