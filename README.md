@@ -1,5 +1,8 @@
 # SICH Mesh for Android
 
+[![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/zpVgjRxdQJ)
+[![YouTube](https://img.shields.io/badge/YouTube-Brain%20From%20Ukraine-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/@BrainFromUkraine)
+
 The Android app for devices of the **SICH** mesh network ([sichmesh.org](https://sichmesh.org)).
 (The iPhone app will be its own project, `sich-mesh-ios`.)
 
