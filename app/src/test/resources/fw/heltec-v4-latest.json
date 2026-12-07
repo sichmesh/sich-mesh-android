@@ -1,0 +1,20 @@
+{
+  "variant": "heltec-v4",
+  "version": "2.0.0-beta.14",
+  "url": "https://flasher.sichmesh.org/firmware/heltec-v4/2.0.0-beta.14/heltec-v4-2.0.0-beta.14.sfw",
+  "size": 2145776,
+  "notes": {
+    "en": [
+      "Heltec V4 with the SICH Mesh app",
+      "Chats: the open network, ours, private",
+      "Delete a chat or clear its history",
+      "The chip key only together with a PIN"
+    ],
+    "uk": [
+      "Heltec V4 із застосунком SICH Mesh",
+      "Чати: відкрита мережа, наша, особисті",
+      "Видалити чат або очистити історію",
+      "Ключ у чипі лише разом із PIN"
+    ]
+  }
+}

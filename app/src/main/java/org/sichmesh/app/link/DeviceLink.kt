@@ -118,6 +118,12 @@ class DeviceLink(
         set(State.IDLE)
     }
 
+    /** A big transfer (a firmware update): ask Android for the shortest connection interval while it runs. */
+    fun fast(on: Boolean) {
+        val g = gatt ?: return
+        runCatching { g.requestConnectionPriority(if (on) BluetoothGatt.CONNECTION_PRIORITY_HIGH else BluetoothGatt.CONNECTION_PRIORITY_BALANCED) }
+    }
+
     /** One device API call: the web panel's names ("status", "orlyk.msgs", "orlyk.send" ...). A read takes a
      *  query string ("id=14"), a change a JSON object. The answer comes on the main thread. */
     fun api(op: String, body: Any? = null, done: (Answer) -> Unit) {

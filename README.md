@@ -28,6 +28,9 @@ its screen over Bluetooth.
 - **Device:** its state (LoRa, GPS, ORLYK, Wi-Fi, memory card, radio watch, SOS) and its settings through the same
   API as its web panel (LoRa, Wi-Fi, Bluetooth, name, position sharing, GPS, sound, screen, language, voice,
   time, radio watch, hotspot).
+- **Firmware update:** the app reads the signed release list on flasher.sichmesh.org for the connected device and,
+  on the user's OK, sends the new firmware over Bluetooth (for the Heltec V4, which has no Wi-Fi, the way to update
+  without a cable). The device checks its signature again and starts it on probation.
 - **SICH network:** inviting a new device (an 8-digit code for 10 minutes, to copy or send), joining with an
   inviter's code, the members with their fingerprints: confirming one, making an admin, excluding one (the founder).
   The device does every step and keeps the keys.

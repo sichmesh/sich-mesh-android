@@ -608,4 +608,17 @@
     <string name="link_err_no_hello">the device did not answer HELLO</string>
     <string name="link_err_forgot_phone">the device does not know this phone any more: pair again</string>
     <string name="link_err_need_pair">the phone is not paired with this device: pair again</string>
+    <string name="fw_update">Firmware update</string>
+    <string name="fw_checking">Checking for a new firmware…</string>
+    <string name="fw_uptodate">%1$s is the newest firmware</string>
+    <string name="fw_new">New firmware %1$s (now %2$s)</string>
+    <string name="fw_install">Update</string>
+    <string name="fw_confirm">Install firmware %1$s on the device? The phone sends it over Bluetooth, this takes a few minutes: keep the phone near the device. The device then restarts; if the new firmware does not start, it goes back to the old one by itself. Settings, chats and keys stay.</string>
+    <string name="fw_downloading">Downloading the firmware…</string>
+    <string name="fw_sending">Sending to the device: %1$d%%</string>
+    <string name="fw_finishing">The device checks the firmware…</string>
+    <string name="fw_restarting">Written. The device is restarting into the new firmware.</string>
+    <string name="fw_failed">Update failed: %1$s. The running firmware is not touched.</string>
+    <string name="fw_again">Try again</string>
+    <string name="fw_check">Check again</string>
 </resources>

@@ -28,6 +28,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -46,6 +48,8 @@ import org.sichmesh.app.LinkService
 import org.sichmesh.app.Prefs
 import org.sichmesh.app.R
 import org.sichmesh.app.data.Device
+import org.sichmesh.app.data.FwFeed
+import org.sichmesh.app.data.FwUpdate
 import org.sichmesh.app.link.DeviceLink
 
 private fun dur(s: Long) = (if (s >= 86400) "${s / 86400}d " else "") + "%02d:%02d".format(s / 3600 % 24, s / 60 % 60)
@@ -160,6 +164,8 @@ fun DeviceScreen() {
                 }
             }
 
+            FwUpdateCard(node)
+
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 HudButton(stringResource(R.string.disconnect), { LinkService.stop(ctx) }, Modifier.weight(1f), accent = Sich.Phos)
@@ -176,6 +182,50 @@ fun DeviceScreen() {
         text = { Text(stringResource(R.string.forget_how)) },
         confirmButton = { TextButton(onClick = { forgetting = false; LinkHub.link?.address?.let { DeviceLink.unpair(ctx, it) }; Prefs.forget(ctx); LinkService.stop(ctx) }) { Text(stringResource(R.string.forget), color = Sich.Alarm) } },
         dismissButton = { TextButton(onClick = { forgetting = false }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+// ---------------------------------------------------------------- firmware update through the phone (data/FwUpdate.kt)
+@Composable
+private fun FwUpdateCard(node: JSONObject) {
+    val running = node.optString("fw"); val board = node.optString("board")
+    if (node.optString("feed").isEmpty()) return                   // a firmware before the phone update: nothing to offer here
+    LaunchedEffect(board, running, Device.ready) { if (Device.ready) FwUpdate.check() }
+    var asking by remember { mutableStateOf(false) }
+    val uk = LocalConfiguration.current.locales[0].language == "uk"
+    val o = FwUpdate.offer
+    SectionCard(stringResource(R.string.fw_update)) {
+        when (FwUpdate.phase) {
+            FwUpdate.Phase.IDLE, FwUpdate.Phase.CHECKING -> Text(stringResource(R.string.fw_checking), color = Sich.Dim)
+            FwUpdate.Phase.UPTODATE -> Text(stringResource(R.string.fw_uptodate, running), color = Sich.Flare)
+            FwUpdate.Phase.OFFER -> if (o != null) {
+                Text(stringResource(R.string.fw_new, o.version, running), color = Sich.Amber)
+                (if (uk) o.notesUk else o.notesEn).ifEmpty { o.notesEn }.forEach { Text("· $it", color = Sich.Phos, style = MaterialTheme.typography.bodySmall) }
+                Gap(10)
+                HudButton(stringResource(R.string.fw_install), { asking = true }, Modifier.fillMaxWidth(), accent = Sich.Flare, solid = true, enabled = Device.ready)
+            }
+            FwUpdate.Phase.DOWNLOADING -> Text(stringResource(R.string.fw_downloading), color = Sich.Amber)
+            FwUpdate.Phase.SENDING -> Text(stringResource(R.string.fw_sending, FwUpdate.pct), color = Sich.Amber)
+            FwUpdate.Phase.FINISHING -> Text(stringResource(R.string.fw_finishing), color = Sich.Amber)
+            FwUpdate.Phase.RESTARTING -> Text(stringResource(R.string.fw_restarting), color = Sich.Flare)
+            FwUpdate.Phase.FAILED -> {
+                Text(stringResource(R.string.fw_failed, FwUpdate.error), color = Sich.Alarm)
+                Gap(10)
+                HudButton(stringResource(R.string.fw_again), { if (o != null && FwFeed.cmpVersion(o.version, running) > 0) asking = true else FwUpdate.check(force = true) },
+                    Modifier.fillMaxWidth(), accent = Sich.Phos, enabled = Device.ready)
+            }
+        }
+        if (FwUpdate.phase == FwUpdate.Phase.UPTODATE) {
+            Gap(6)
+            HudButton(stringResource(R.string.fw_check), { FwUpdate.check(force = true) }, Modifier.fillMaxWidth(), accent = Sich.Phos, enabled = Device.ready)
+        }
+    }
+    if (asking && o != null) AlertDialog(
+        onDismissRequest = { asking = false }, containerColor = Sich.Ground, shape = chamfer(12.dp),
+        title = { Text(stringResource(R.string.fw_install), color = Sich.Flare) },
+        text = { Text(stringResource(R.string.fw_confirm, o.version)) },
+        confirmButton = { TextButton(onClick = { asking = false; FwUpdate.install() }) { Text(stringResource(R.string.fw_install), color = Sich.Flare) } },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

@@ -607,4 +607,17 @@
     <string name="link_err_no_hello">пристрій не відповів на привітання</string>
     <string name="link_err_forgot_phone">пристрій більше не пам\'ятає цей телефон: спаруйте знову</string>
     <string name="link_err_need_pair">телефон не спарений з цим пристроєм: спаруйте знову</string>
+    <string name="fw_update">Оновлення прошивки</string>
+    <string name="fw_checking">Перевіряю, чи є нова прошивка…</string>
+    <string name="fw_uptodate">%1$s — найновіша прошивка</string>
+    <string name="fw_new">Нова прошивка %1$s (зараз %2$s)</string>
+    <string name="fw_install">Оновити</string>
+    <string name="fw_confirm">Встановити прошивку %1$s на пристрій? Телефон передасть її по Bluetooth, це займе кілька хвилин: тримайте телефон поруч із пристроєм. Потім пристрій перезапуститься; якщо нова прошивка не стартує, він сам повернеться до старої. Налаштування, чати й ключі збережуться.</string>
+    <string name="fw_downloading">Завантажую прошивку…</string>
+    <string name="fw_sending">Передаю на пристрій: %1$d%%</string>
+    <string name="fw_finishing">Пристрій перевіряє прошивку…</string>
+    <string name="fw_restarting">Записано. Пристрій перезапускається в нову прошивку.</string>
+    <string name="fw_failed">Оновлення не вдалося: %1$s. Поточну прошивку не змінено.</string>
+    <string name="fw_again">Спробувати ще раз</string>
+    <string name="fw_check">Перевірити ще раз</string>
 </resources>

@@ -14,8 +14,8 @@ android {
         applicationId = "org.sichmesh.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 4
+        versionName = "0.2.2"
     }
 
     // The SICH release key. It is never in this repository: GitHub Actions takes it from the repository's
@@ -69,4 +69,5 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")            // the real org.json for the PC tests (Android's is a stub there)
 }
